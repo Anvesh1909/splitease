@@ -1,0 +1,63 @@
+{% extends "base.html" %}{% block body %}<h1 class="h3">{{ g.emoji }} {{ g.name }}</h1>
+<p>
+    {% for m in members %}
+        <a href="/users/{{ m.id }}/" title="{{ m.username }}">{% include "partials/avatar.html" with u=m %}</a>
+    {% endfor %}
+</p>
+<form method="post" action="members/" class="input-group mb-3">{% csrf_token %}<input class="form-control"
+                                                                                      name="username"
+                                                                                      list="people"
+                                                                                      placeholder="Username to add"
+                                                                                      required><datalist id="people">{% for o in others %}<option value="{{ o.username }}">{% endfor %}</datalist><button class="btn btn-primary">Add friend</button></form>
+{% include "partials/balances.html" with owner="you" can_settle=True %}
+<details class="card p-3 mb-3"><summary class="fw-bold">Add an expense</summary><form method="post"
+                                                                                      action="expenses/"
+                                                                                      class="mt-2">{% csrf_token %}
+    <input class="form-control mb-2"
+           name="title"
+           placeholder="What was it for?"
+           required><input class="form-control mb-2"
+                           name="amount"
+                           type="number"
+                           step="0.01"
+                           min="0.01"
+                           placeholder="Amount"
+                           required>
+    <label>Paid by</label><select class="form-select mb-2" name="paid_by">{% for m in members %}<option value="{{ m.id }}" {% if m == user %}selected{% endif %}>{{ m.username }}</option>{% endfor %}</select>
+    <label>Split</label><select class="form-select mb-2" name="mode">
+        <option value="equal">Equally</option>
+        <option value="exact">By exact amounts</option>
+        <option value="percent">By percentages</option>
+        <option value="shares">By shares</option>
+        <option value="adjust">Equally, plus adjustments</option>
+    </select>
+    <p class="small">Tick who is included. Fill the boxes for every split type except equal.</p>
+    {% for m in members %}<div class="input-group mb-1"><label class="input-group-text flex-grow-1 gap-2"><input type="checkbox" name="who" value="{{ m.id }}" checked>{{ m.username }}</label><input class="form-control" name="v{{ m.id }}" type="number" step="0.01"></div>{% endfor %}
+    <button class="btn btn-primary mt-2">Save expense</button>
+    </form>
+</details>
+<h2 class="h5">Activity</h2><ul class="list-group mb-3">{% for e in expenses %}<li class="list-group-item d-flex gap-2"><span class="me-auto">{{ e.title }}<br><small>{% if not e.is_settlement %}{{ e.paid_by.username }} paid ₹{{ e.amount }}, {% else %}₹{{ e.amount }}, {% endif %}{{ e.created|date:"d M" }}</small></span>
+<form method="post"
+      action="/expenses/{{ e.id }}/delete/"
+      onsubmit="return confirm('Delete this entry?')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Delete</button></form></li>{% empty %}<li class="list-group-item">No expenses yet.</li>{% endfor %}</ul>
+<h2 class="h5" id="chat">Chat</h2><div id="messages">{% for m in chat %}<div class="d-flex gap-2 mb-2">{% include "partials/avatar.html" with u=m.sender %}<div><b>{{ m.sender.username }}</b> <small>{{ m.created|date:"d M H:i" }}</small><br>{{ m.text }}</div></div>{% endfor %}
+</div><form id="chat-form" method="post" action="chat/" class="input-group">{% csrf_token %}<input class="form-control"
+                                                                                                   name="text"
+                                                                                                   maxlength="500"
+                                                                                                   placeholder="Message"
+                                                                                                   required><button class="btn btn-primary">Send</button></form><script>
+window.addChat = (d) => {
+  if (d.group !== {{g.id}}) return;
+  const row = document.createElement("p"), name = document.createElement("b");
+  name.textContent = d.sender + ": ";
+  row.append(name, d.text);
+  document.getElementById("messages").append(row);
+};
+document.getElementById("chat-form").onsubmit = async (event) => {
+  event.preventDefault();
+  const form = event.target;
+  const reply = await fetch(form.action, {method: "POST", body: new FormData(form)});
+  if (reply.ok) form.reset(); else alert("Message not sent. Try again.");
+};
+</script>
+{% endblock %}

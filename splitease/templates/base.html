@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>SplitEase: splits with friends</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+              rel="stylesheet">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+              rel="stylesheet">
+        <script>document.documentElement.dataset.bsTheme=localStorage.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")</script>
+        <style>
+:root,[data-bs-theme=light]{--bs-body-bg:#fff;--accent:#0ea5e9;--on:#03243a;--bar:#e0f2fe}
+[data-bs-theme=dark]{--bs-body-bg:#000;--bs-card-bg:#07101f;--accent:#1e40af;--on:#fff;--bar:#0b1b3a}
+.navbar{background:var(--bar)}.btn-primary{--bs-btn-bg:var(--accent);--bs-btn-border-color:var(--accent);--bs-btn-color:var(--on);--bs-btn-hover-bg:var(--accent);--bs-btn-hover-color:var(--on);--bs-btn-hover-border-color:var(--on);--bs-btn-active-bg:var(--accent);--bs-btn-active-color:var(--on)}
+.av{width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--on);display:inline-grid;place-items:center;object-fit:cover}
+        </style>
+    </head>
+    <body>
+        <nav class="navbar">
+            <div class="container gap-2 justify-content-start">
+                <a class="navbar-brand fw-bold me-auto" href="/"><i class="bi bi-people-fill"></i> SplitEase</a>
+            {% if user.is_authenticated %}<a class="nav-link" href="/search/" aria-label="Find friends"><i class="bi bi-search-heart"></i></a><a class="nav-link" href="/notifications/" aria-label="Alerts"><i class="bi bi-bell-fill"></i> <span id="count" class="badge text-bg-danger">{{ unread|default:"" }}</span></a>
+            <a href="/users/{{ user.id }}/" aria-label="My profile">
+                {% include "partials/avatar.html" with u=user %}
+            </a>
+            <form method="post"
+                  action="/logout/">{% csrf_token %}<button class="btn btn-sm btn-link">Log out</button></form>{% endif %}
+        <button class="btn btn-sm btn-primary"
+                onclick="let d=document.documentElement.dataset;localStorage.theme=d.bsTheme=d.bsTheme=='dark'?'light':'dark'"
+                aria-label="Switch theme">
+            <i class="bi bi-moon-stars-fill"></i>
+        </button>
+    </div>
+</nav>
+<main class="container py-3" style="max-width:720px">{% for m in messages %}<div class="alert alert-warning">{{ m }}</div>{% endfor %}{% block body %}{% endblock %}</main><div id="toast"
+                                                                                                                                                                                class="alert alert-info position-fixed bottom-0 end-0 m-3 d-none"
+                                                                                                                                                                                role="status"></div>
+{% if user.is_authenticated %}
+    <script>
+function live(){
+  const ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws/live/");
+  ws.onmessage = (event) => {
+    const d = JSON.parse(event.data);
+    if (d.kind === "note") {
+      const count = document.getElementById("count"), toast = document.getElementById("toast");
+      count.textContent = Number(count.textContent) + 1;
+      toast.textContent = d.text;
+      toast.classList.remove("d-none");
+      setTimeout(() => toast.classList.add("d-none"), 4000);
+    } else if (window.addChat) window.addChat(d);
+  };
+  ws.onclose = () => setTimeout(live, 3000);
+}
+live();
+    </script>
+{% endif %}
+</body>
+</html>

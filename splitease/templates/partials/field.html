@@ -1,0 +1,8 @@
+<div class="mb-3">
+    <label class="form-label" for="{{ f.id_for_label }}">{{ f.label }}</label>
+<input class="form-control"
+       id="{{ f.id_for_label }}"
+       name="{{ f.html_name }}"
+       type="{{ f.field.widget.input_type }}"
+       {% if f.field.widget.input_type == "file" %}accept="image/*"{% elif f.field.widget.input_type != "password" %}value="{{ f.value|default:'' }}"{% endif %}
+       {% if f.field.required %}required{% endif %}>{{ f.errors }}</div>

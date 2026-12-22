@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block body %}<h1 class="h3 d-flex gap-2">{% include "partials/avatar.html" with u=person %}{{ person.profile.nickname|default:person.username }}</h1><p>@{{ person.username }}</p>
+{% if person.profile.upi %}<p><i class="bi bi-wallet2"></i> UPI: {{ person.profile.upi }}</p>{% endif %}
+{% if person == user %}<a class="btn btn-primary mb-3" href="/complete/">Edit profile</a>{% include "partials/balances.html" with owner="you" can_settle=True %}{% else %}{% include "partials/balances.html" with owner=person.username %}{% endif %}
+<h2 class="h5">{% if user.is_superuser %}Groups{% else %}Groups visible to you{% endif %}</h2>{% for g in groups %}<p><a href="/groups/{{ g.id }}/">{{ g.name }}</a></p>{% empty %}<p>None.</p>{% endfor %}{% endblock %}

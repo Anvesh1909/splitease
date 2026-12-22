@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block body %}<h1 class="h4">Alerts</h1><div class="list-group">{% for n in notes %}<a class="list-group-item {% if not n.read %}fw-bold{% endif %}"
+                                                                                                                  href="{{ n.link }}">{{ n.text }}<br><small>{{ n.created|timesince }} ago</small></a>{% empty %}<p>Nothing yet.</p>{% endfor %}</div>{% endblock %}

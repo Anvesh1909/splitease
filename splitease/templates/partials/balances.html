@@ -1,0 +1,12 @@
+<div class="row g-2 mb-3">
+    <div class="col">
+        <div class="card p-3">To get<b class="fs-4 text-success">₹{{ get|floatformat:2 }}</b></div>
+    </div>
+    <div class="col">
+        <div class="card p-3">To give<b class="fs-4 text-danger">₹{{ give|floatformat:2 }}</b></div>
+    </div>
+</div>
+<ul class="list-group mb-3">{% for u,a,abs in rows %}<li class="list-group-item d-flex gap-2 align-items-center">{% include "partials/avatar.html" %}<span class="me-auto"><a href="/users/{{ u.id }}/">{{ u.username }}</a> {% if a > 0 %}owes {{ owner }} <b class="text-success">₹{{ abs }}</b>{% else %}is owed by {{ owner }} <b class="text-danger">₹{{ abs }}</b>{% endif %}</span>
+{% if can_settle %}<form method="post"
+                         action="/settle/{{ u.id }}/"
+                         onsubmit="return confirm('Record this as fully paid?')">{% csrf_token %}<input type="hidden" name="group" value="{{ g.id|default:'' }}"><button class="btn btn-sm btn-primary">Settle up</button></form>{% endif %}</li>{% empty %}<li class="list-group-item">All settled up.</li>{% endfor %}</ul>

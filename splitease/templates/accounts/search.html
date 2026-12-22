@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}<form class="input-group mb-3"><input class="form-control"
+                                                                               name="q"
+                                                                               value="{{ q }}"
+                                                                               placeholder="Search people and groups"><button class="btn btn-primary">Search</button></form>
+<h2 class="h5">People</h2>{% for u in users %}<p>{% include "partials/avatar.html" %} <a href="/users/{{ u.id }}/">{{ u.username }}</a> {{ u.profile.nickname }}</p>{% empty %}<p>No people found.</p>{% endfor %}
+<h2 class="h5">Groups</h2>{% for g in groups %}<p><a href="/groups/{{ g.id }}/">{{ g.name }}</a></p>{% empty %}<p>No groups found.</p>{% endfor %}{% endblock %}
